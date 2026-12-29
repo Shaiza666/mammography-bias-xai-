@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data and experiment outputs
+data/
+outputs/
+smoke_outputs/
+cache/
+
+# Model weights, arrays and archives
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.tar
+*.zip
+
+# Credentials and editor files
+.env
+kaggle.json
+.DS_Store
+.vscode/
+.idea/
