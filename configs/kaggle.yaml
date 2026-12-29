@@ -1,0 +1,82 @@
+# Kaggle GPU (T4 x2) configuration used for the full CBIS-DDSM run.
+# Same settings as configs/default.yaml except for the paths and the training settings below:
+# batch size 24, no data-loader workers, at most 20 epochs, early stopping patience 5.
+# The Kaggle notebook locates the attached dataset and sets the paths for that session.
+# Author: Shaiza Asghar
+
+seed: 42
+seeds:
+- 42
+- 102
+- 202
+data:
+  data_root: data/cbis-ddsm
+  train_csv: null
+  test_csv: null
+  processed_dir: data/processed
+  val_fraction: 0.15
+  split_seed: 42
+  leakage_policy: remove_from_train
+  cache_preprocessed: true
+preprocess:
+  image_size:
+  - 512
+  - 384
+  low_percentile: 0.5
+  high_percentile: 99.5
+  normalization: zscore
+  crop_margin: 0.02
+  min_breast_fraction: 0.05
+  cache_dir: data/processed/cache
+  in_memory_cache: true
+model:
+  backbone: resnet50
+  pretrained: true
+  dropout: 0.3
+  attention_hidden: 128
+train:
+  epochs: 20
+  batch_size: 24
+  lr: 0.0001
+  weight_decay: 0.0001
+  num_workers: 0
+  early_stopping_patience: 5
+  amp: true
+  device: cuda
+  output_dir: outputs
+  horizontal_flip_prob: 0.5
+  rotation_degrees: 10
+  intensity_jitter: 0.1
+mitigation:
+  strategies:
+  - erm
+  - group_reweight
+  - grl
+  models:
+  - C
+  - D
+  grl_lambdas:
+  - 0.05
+  - 0.2
+  - 0.5
+  adversary_hidden: 128
+eval:
+  target_sensitivity: 0.85
+  n_boot: 1000
+  ece_bins: 10
+  bootstrap_seed: 123
+probe:
+  C: 1.0
+  max_iter: 2000
+xai:
+  ig_steps: 32
+  iou_threshold_percentile: 95
+  models:
+  - A
+  - B
+  - C
+  - D
+counterfactual:
+  border_fraction: 0.03
+  random_controls: 3
+  wrong_reason_energy_quantile: 0.25
